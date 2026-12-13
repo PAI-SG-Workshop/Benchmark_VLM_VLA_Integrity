@@ -13,8 +13,8 @@ Repositories: [Policy_Diffusion_DiffusionPolicy](https://github.com/Statera-Work
 - **Relational questions remain the hard part**: non-relational minus relational = 0.084 - 0.240 for all models; *nearest* and *farthest* are the weakest families.
 - **PushT: Diffusion Policy converges** (40.0 % success, max coverage 0.87 at 60000 steps, 200 episodes); ACT's loss converges but its success stays near zero.
 - **SoC-Reach: data, not budget, limited SmolVLA** - at 40k steps the follow rate rises from 0.24 (2,000 episodes) to 0.65 (50,000 generated episodes); budget and chunk length alone did not move it.
-- **SoC-Reach: X-VLA is far more data-efficient than SmolVLA** - follow rate 0.61 with 200 episodes, 0.85 with 500 episodes, 0.96 with 2,000 episodes, 0.98 with 10,000 episodes; SmolVLA (80k steps) 0.21 with 2,000 and 0.88 with 50,000 episodes.
-- **SmolVLA robot pretraining mainly speeds up convergence** - at 80k steps on 50,000 episodes the VLM-only initialisation follows 0.91 vs 0.88 from `smolvla_base`.
+- **SoC-Reach: X-VLA is far more data-efficient than SmolVLA** - follow rate 0.19 with 100 episodes, 0.61 with 200 episodes, 0.77 with 300 episodes, 0.86 with 500 episodes, 0.92 with 1,000 episodes, 0.96 with 2,000 episodes, 0.98 with 10,000 episodes; SmolVLA (80k steps) 0.21 with 2,000 and 0.88 with 50,000 episodes.
+- **SmolVLA robot pretraining mainly speeds up convergence** - at 80k steps on 50,000 episodes the VLM-only initialisation follows 0.92 vs 0.88 from `smolvla_base`.
 - **PushT: X-VLA fails at contact-rich pushing** under the 8 GB setting (frozen encoders, batch 1): 0.0 % success (2 seeds).
 - **SoC-Reach: only the language-conditioned policy follows instructions** - with the instruction swapped to another object, SmolVLA reaches the newly named one 0.21 of the time vs 0.09 at most for ACT and Diffusion Policy; SmolVLA itself plateaus (over-fitting 2,000 episodes; see its repository).
 
@@ -106,20 +106,27 @@ Per question family at 3,000 steps:
 
 | Run | Execution | Seeds | Success, own instruction (range) | Follow, swapped instruction (range) | Habit, swapped (range) | Best follow (step) |
 | --- | --- | --- | --- | --- | --- | --- |
+| `socreach100_xvla` | n_action_steps=8 | 3 | 0.157 (0.020) | 0.187 (0.005) | 0.070 (0.025) | 0.215 (16000) |
 | `socreach10k_act` | checkpoint value | 1 | 0.075 | 0.095 | 0.070 | 0.115 (12000) |
 | `socreach10k_smolvla_base_fp32` | n_action_steps=8 | 2 | 0.400 (0.080) | 0.390 (0.030) | 0.107 (0.005) | 0.397 (18000) |
 | `socreach10k_smolvla_base_fp32_40k` | n_action_steps=8 | 2 | 0.587 (0.025) | 0.542 (0.025) | 0.083 (0.005) | 0.562 (36000) |
+| `socreach10k_smolvla_base_fp32_80k` | n_action_steps=8 | 3 | 0.707 (0.035) | 0.693 (0.035) | 0.083 (0.030) | 0.700 (69333) |
 | `socreach10k_smolvla_base_fp32_aug` | n_action_steps=8 | 2 | 0.335 (0.010) | 0.358 (0.075) | 0.100 (0.010) | 0.390 (19000) |
+| `socreach10k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 3 | 0.823 (0.065) | 0.792 (0.105) | 0.082 (0.050) | 0.802 (77333) |
 | `socreach10k_xvla` | n_action_steps=8 | 3 | 0.975 (0.000) | 0.980 (0.010) | 0.042 (0.015) | 0.982 (38000) |
-| `socreach200_xvla` | n_action_steps=8 | 2 | 0.560 (0.040) | 0.607 (0.035) | 0.055 (0.000) | 0.647 (15000) |
-| `socreach200k_smolvla_base_fp32_80k` | n_action_steps=8 | 1 | 0.945 | 0.935 | 0.040 | 0.940 (64000) |
-| `socreach500_xvla` | n_action_steps=8 | 2 | 0.855 (0.060) | 0.855 (0.000) | 0.045 (0.010) | 0.865 (25500) |
+| `socreach1k_xvla` | n_action_steps=8 | 2 | 0.938 (0.005) | 0.917 (0.005) | 0.038 (0.005) | 0.927 (27000) |
+| `socreach200_xvla` | n_action_steps=8 | 3 | 0.565 (0.040) | 0.607 (0.035) | 0.053 (0.005) | 0.653 (14000) |
+| `socreach200k_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.942 (0.005) | 0.930 (0.010) | 0.040 (0.000) | 0.932 (72000) |
+| `socreach300_xvla` | n_action_steps=8 | 2 | 0.720 (0.000) | 0.765 (0.010) | 0.065 (0.010) | 0.775 (21000) |
+| `socreach500_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.105 (0.020) | 0.150 (0.020) | 0.092 (0.025) | 0.172 (64000) |
+| `socreach500_xvla` | n_action_steps=8 | 3 | 0.848 (0.060) | 0.857 (0.005) | 0.042 (0.015) | 0.863 (27000) |
+| `socreach50_xvla` | n_action_steps=8 | 2 | 0.077 (0.025) | 0.085 (0.000) | 0.098 (0.015) | 0.098 (19500) |
 | `socreach50k_act` | checkpoint value | 1 | 0.075 | 0.075 | 0.075 | 0.130 (8000) |
 | `socreach50k_diffusion` | checkpoint value | 1 | 0.125 | 0.090 | 0.080 | 0.110 (12000) |
 | `socreach50k_smolvla_base_fp32_40k` | n_action_steps=8 | 3 | 0.653 (0.020) | 0.645 (0.025) | 0.097 (0.040) | 0.645 (40000) |
-| `socreach50k_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.883 (0.075) | 0.883 (0.105) | 0.045 (0.010) | 0.895 (76000) |
+| `socreach50k_smolvla_base_fp32_80k` | n_action_steps=8 | 3 | 0.885 (0.075) | 0.875 (0.105) | 0.052 (0.025) | 0.883 (66667) |
 | `socreach50k_smolvla_vlm_fp32_40k` | n_action_steps=8 | 2 | 0.522 (0.145) | 0.530 (0.110) | 0.113 (0.035) | 0.530 (40000) |
-| `socreach50k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 2 | 0.905 (0.040) | 0.913 (0.045) | 0.050 (0.010) | 0.923 (72000) |
+| `socreach50k_smolvla_vlm_fp32_80k` | n_action_steps=8 | 3 | 0.905 (0.040) | 0.920 (0.045) | 0.047 (0.015) | 0.927 (74667) |
 | `socreach_act` | checkpoint value | 2 | 0.098 (0.005) | 0.092 (0.035) | 0.098 (0.005) | 0.128 (11000) |
 | `socreach_diffusion` | checkpoint value | 2 | 0.072 (0.035) | 0.055 (0.000) | 0.070 (0.020) | 0.073 (4000) |
 | `socreach_smolvla_base_fp32` | checkpoint value | 2 | 0.165 (0.050) | 0.147 (0.005) | 0.138 (0.005) | 0.175 (10000) |
@@ -129,6 +136,7 @@ Per question family at 3,000 steps:
 | `socreach_smolvla_base_fp32_80k` | n_action_steps=8 | 2 | 0.247 (0.015) | 0.215 (0.000) | 0.145 (0.030) | 0.255 (32000) |
 | `socreach_smolvla_base_fp32_aug` | n_action_steps=8 | 2 | 0.305 (0.050) | 0.285 (0.020) | 0.167 (0.045) | 0.310 (17000) |
 | `socreach_smolvla_base_fp32_c10` | checkpoint value | 2 | 0.220 (0.020) | 0.205 (0.010) | 0.128 (0.005) | 0.253 (13000) |
+| `socreach_smolvla_vlm_fp32_80k` | n_action_steps=8 | 2 | 0.190 (0.010) | 0.182 (0.045) | 0.090 (0.000) | 0.210 (48000) |
 | `socreach_xvla` | n_action_steps=8 | 3 | 0.962 (0.010) | 0.965 (0.010) | 0.043 (0.010) | 0.973 (42000) |
 
 **SoC-VQA** (generated, `code/synthworld.py`): 384 x 384 Level-1 scenes, 7 question families with exact answers (count, exist, color, shape - non-relational; left/right, nearest, farthest - relational), one-word answers, exact match after lower-casing. Train: 10,000 scenes x 7 questions sampled on the fly; test: 200 unseen scenes x 7 = 1,400 questions (the first 280 every 100 steps, all 1,400 at the budgets). Training: `code/train_vqa.py`, effective batch 8, AdamW (wd 0), 100 warm-up steps then constant LR (LoRA 2e-4, full 2e-5), grad-norm clip 1.0, 3,000 steps; the 1,000-step budget is the checkpoint of the same run. Generation stops at the end-of-turn token used in training.
